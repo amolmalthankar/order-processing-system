@@ -1,0 +1,41 @@
+meta {
+  name: 01 Create with Idempotency Key (1st call)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: demo-idem-key-001
+}
+
+body:json {
+  {
+    "customerId": "cust-idem-test",
+    "items": [
+      {
+        "productId": "SKU-MACBOOK",
+        "quantity": 1,
+        "unitPrice": 1999.99
+      }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("idemOrderId", res.body.id);
+    console.log("First call — order created:", res.body.id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+}

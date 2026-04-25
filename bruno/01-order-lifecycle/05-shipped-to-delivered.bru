@@ -1,0 +1,26 @@
+meta {
+  name: 05 Transition SHIPPED → DELIVERED
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "status": "DELIVERED"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq DELIVERED
+}

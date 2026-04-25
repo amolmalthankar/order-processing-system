@@ -1,0 +1,48 @@
+meta {
+  name: 01 Create Order
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  ~Idempotency-Key: 123
+}
+
+body:json {
+  {
+    "customerId": "cust-1001",
+    "items": [
+      {
+        "productId": "SKU-IPHONE-15",
+        "quantity": 2,
+        "unitPrice": 999.99
+      },
+      {
+        "productId": "SKU-AIRPODS",
+        "quantity": 1,
+        "unitPrice": 249.99
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq PENDING
+  res.body.id: isDefined
+  res.body.totalAmount: eq 2249.97
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("orderId", res.body.id);
+    console.log("Order created. ID saved:", res.body.id);
+  }
+}

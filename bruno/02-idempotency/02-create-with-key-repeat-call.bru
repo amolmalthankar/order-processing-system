@@ -1,0 +1,43 @@
+meta {
+  name: 02 Create with Idempotency Key (repeat — same ID returned)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: demo-idem-key-001
+}
+
+body:json {
+  {
+    "customerId": "cust-idem-test",
+    "items": [
+      {
+        "productId": "SKU-MACBOOK",
+        "quantity": 1,
+        "unitPrice": 1999.99
+      }
+    ]
+  }
+}
+
+script:post-response {
+  var firstId = bru.getVar("idemOrderId");
+  var secondId = res.body.id;
+  if (firstId === secondId) {
+    console.log("✓ Idempotency works — same order ID returned:", secondId);
+  } else {
+    console.error("✗ Idempotency FAILED — different IDs:", firstId, secondId);
+  }
+}
+
+assert {
+  res.body.id: eq {{idemOrderId}}
+}

@@ -1,0 +1,18 @@
+meta {
+  name: 02 Get Order by ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: eq {{orderId}}
+  res.body.status: eq PENDING
+  res.body.items: isDefined
+}

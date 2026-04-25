@@ -56,7 +56,7 @@
 - **Resolved Cache Poisoning:** Fixed a high-severity bug where bulk scheduler updates left stale data in the Caffeine cache. Implemented manual cache eviction after bulk transitions.
 - **Fixed Memory Leak:** Replaced `ConcurrentHashMap` in the Rate Limiter with a size-limited, access-expiring Caffeine cache to prevent unbounded memory growth from unique client IPs.
 - **Optimized SQL Performance:** Fixed the "N+1 in-memory pagination" bug (HHH90003004) by removing `@EntityGraph` from paginated queries.
-- **Cleaned Dev Experience:** Configured JaCoCo to exclude JDK system packages to silence instrumentation warnings on modern Java 25 environments.
+- **Cleaned Dev Experience:** Configured JaCoCo to exclude JDK system packages to silence instrumentation warnings on modern Java 21 environments.
 - **Modularized Code:** Simplified pattern sprawl while maintaining clean separation between `OrderValidator`, `PriceCalculator`, and `OrderService`.
 
 ## Verification Performed

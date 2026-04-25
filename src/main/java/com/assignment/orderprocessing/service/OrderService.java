@@ -16,6 +16,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -47,6 +48,9 @@ public class OrderService {
     private final PriceCalculator priceCalculator;
     private final ApplicationEventPublisher eventPublisher;
     private final CacheManager cacheManager;
+
+    @Value("${app.scheduler.pending-to-processing.batch-size:500}")
+    private int schedulerBatchSize;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -233,14 +237,25 @@ public class OrderService {
 
     @Transactional
     public int movePendingToProcessing() {
-        int count = orderRepository.movePendingToProcessing(clock.instant());
+        // Step 1: select the oldest PENDING orders up to the batch limit — avoids a single
+        // unbounded UPDATE locking the entire table when order volume is high
+        Pageable batch = PageRequest.of(0, schedulerBatchSize, Sort.by(Sort.Direction.ASC, "createdAt"));
+        List<UUID> pendingIds = orderRepository.findPendingOrderIds(batch);
+
+        if (pendingIds.isEmpty()) {
+            return 0;
+        }
+
+        // Step 2: update only the fetched IDs
+        int count = orderRepository.movePendingToProcessingByIds(pendingIds, clock.instant());
+
         if (count > 0) {
             var cache = cacheManager.getCache("orders");
             if (cache != null) {
                 cache.clear();
             }
         }
-        entityManager.clear(); 
+        entityManager.clear();
         return count;
     }
 

@@ -1,0 +1,20 @@
+meta {
+  name: 03 List Orders with Limit
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/orders?limit=1
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 1
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

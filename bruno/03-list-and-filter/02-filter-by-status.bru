@@ -1,0 +1,20 @@
+meta {
+  name: 02 Filter Orders by Status
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/orders?status=DELIVERED
+  body: none
+  auth: none
+}
+
+params:query {
+  status: DELIVERED
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

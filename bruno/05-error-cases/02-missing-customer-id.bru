@@ -1,0 +1,33 @@
+meta {
+  name: 02 Create Order — Missing customerId — expect 400
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "customerId": "",
+    "items": [
+      {
+        "productId": "SKU-TEST",
+        "quantity": 1,
+        "unitPrice": 10.00
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_ERROR
+}

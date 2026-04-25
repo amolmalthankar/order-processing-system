@@ -16,8 +16,8 @@ public class CacheConfig {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager("orders");
         cacheManager.setCaffeine(Caffeine.newBuilder()
                 .initialCapacity(100)
-                .maximumSize(1000)
-                .expireAfterWrite(10, TimeUnit.MINUTES)
+                .maximumSize(10000)
+                .expireAfterWrite(5, TimeUnit.MINUTES)
                 .recordStats()); // Fixes the Actuator warning
         return cacheManager;
     }

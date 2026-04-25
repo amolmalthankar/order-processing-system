@@ -28,6 +28,12 @@ public class RateLimitFilter implements Filter {
     @Value("${app.rate-limit.enabled:true}")
     private boolean enabled;
 
+    @Value("${app.rate-limit.requests-per-minute:100}")
+    private int requestsPerMinute;
+
+    @Value("${app.rate-limit.window-minutes:1}")
+    private int windowMinutes;
+
     private final Cache<String, Bucket> buckets = Caffeine.newBuilder()
             .expireAfterAccess(1, TimeUnit.HOURS)
             .maximumSize(10000)
@@ -40,7 +46,7 @@ public class RateLimitFilter implements Filter {
     }
 
     private Bucket createNewBucket() {
-        Bandwidth limit = Bandwidth.classic(100, Refill.greedy(100, Duration.ofMinutes(1)));
+        Bandwidth limit = Bandwidth.classic(requestsPerMinute, Refill.greedy(requestsPerMinute, Duration.ofMinutes(windowMinutes)));
         return Bucket.builder().addLimit(limit).build();
     }
 
@@ -66,12 +72,13 @@ public class RateLimitFilter implements Filter {
         if (bucket != null && bucket.tryConsume(1)) {
             chain.doFilter(request, response);
         } else {
+            int retryAfterSeconds = windowMinutes * 60;
             httpResponse.setStatus(429);
-            httpResponse.setHeader("Retry-After", "60");
+            httpResponse.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
             httpResponse.setContentType("application/json");
-            
+
             ErrorResponse error = new ErrorResponse(
-                    "Too many requests. Please retry after 60 seconds.",
+                    "Too many requests. Please retry after " + retryAfterSeconds + " seconds.",
                     "RATE_LIMIT_EXCEEDED",
                     Instant.now(),
                     httpRequest.getRequestURI()

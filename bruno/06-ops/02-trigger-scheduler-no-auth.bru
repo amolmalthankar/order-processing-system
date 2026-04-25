@@ -1,0 +1,15 @@
+meta {
+  name: 02 Trigger Scheduler — No Auth — expect 401
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/internal/jobs/pending-to-processing
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}
