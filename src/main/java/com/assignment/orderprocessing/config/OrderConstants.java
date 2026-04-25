@@ -16,4 +16,8 @@ public final class OrderConstants {
     
     public static final int DEFAULT_PAGE_LIMIT = 10;
     public static final int MAX_PAGE_LIMIT = 100;
+
+    // Kafka topic names
+    public static final String TOPIC_ORDER_CREATED = "order.created";
+    public static final String TOPIC_ORDER_STATUS_CHANGED = "order.status-changed";
 }

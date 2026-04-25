@@ -69,7 +69,7 @@ public class RateLimitFilter implements Filter {
         String clientIp = httpRequest.getRemoteAddr();
         Bucket bucket = buckets.get(clientIp, k -> createNewBucket());
 
-        if (bucket != null && bucket.tryConsume(1)) {
+        if (bucket.tryConsume(1)) {
             chain.doFilter(request, response);
         } else {
             int retryAfterSeconds = windowMinutes * 60;
